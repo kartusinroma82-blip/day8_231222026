@@ -1,0 +1,50 @@
+<!doctype html>
+
+<!-- lang="ru": правильная локаль для скринридеров, проверки орфографии и SEO.
+     Важно и для типографики: браузер подбирает формы букв под язык -->
+<html lang="ru">
+  <head>
+    <!-- Кодировка: UTF-8 обязателен первым в head — без него возможны
+         проблемы с кириллицей при частичной загрузке страницы -->
+    <meta charset="UTF-8" />
+
+    <!-- Адаптивность: масштаб интерфейса по ширине устройства.
+         В Tauri-приложении фиксированного окна почти не заметна,
+         но если окно ресайзят — работает -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Заголовок окна и вкладки. Должен совпадать с "title" в tauri.conf.json,
+         чтобы не было расхождения -->
+    <title>Smart Notes</title>
+
+    <!-- Preconnect: заранее открываем TCP+TLS соединение к доменам шрифтов.
+         Обязательно ПОЛНЫЕ имена хостов:
+         - fonts.googleapis.com — отдаёт CSS со шрифтами
+         - fonts.gstatic.com — отдаёт сами файлы .woff2
+         crossorigin обязателен для gstatic: шрифты загружаются в CORS-режиме -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <!-- Подключение Inter: кириллица поддерживается автоматически,
+         браузер скачает только нужные диапазоны символов (unicode-range).
+         wght@400;500;700 — только реально используемые веса, меньше трафика.
+         display=swap — текст виден сразу системным шрифтом, затем
+         плавно заменяется на Inter, без «пустой» страницы -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Favicon: иконка вкладки и окна приложения.
+         Файл должен лежать в public/, иначе будет 404 в консоли -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <!-- Контейнер приложения: React монтирует интерфейс сюда (createRoot) -->
+    <div id="root"></div>
+
+    <!-- Точка входа фронтенда: Vite заменит этот путь при сборке на
+         /assets/index-*.js с хешем в имени -->
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

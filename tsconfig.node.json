@@ -1,0 +1,42 @@
+// tsconfig.node.json — настройки TypeScript для файлов, которые исполняет
+// сам Vite/Node (конфиг сборки), а не код фронтенда.
+// На этот конфиг ссылается основной tsconfig.json через "references",
+// поэтому здесь обязательно "composite": true
+
+{
+  "compilerOptions": {
+    // Обязателен для referenced-проекта: делает конфиг «собираемым»
+    // как отдельную единицу и включает инкрементальный кэш (tsbuildinfo).
+    // Без него tsc выдаст ошибку на references из основного tsconfig
+    "composite": true,
+
+    // Не проверять типы в node_modules — как и в основном конфиге
+    "skipLibCheck": true,
+
+    // Современный модульный синтаксис: import/export
+    "module": "ESNext",
+
+    // Алгоритм разрешения импортов под бандлеры — совпадает
+    // с основным конфигом, чтобы оба мира понимали package.json "exports"
+    "moduleResolution": "bundler",
+
+    // Позволяет писать import config from "..." даже если модуль экспортирует
+    // только именованные члены (частая история у CJS-пакетов вроде старых плагинов)
+    "allowSyntheticDefaultImports": true,
+
+    // Рекомендую добавить: не генерировать JS из конфига — сборкой занимается Vite
+    "noEmit": true,
+
+    // Рекомендую добавить: кэш инкрементальной сборки уводим в node_modules,
+    // чтобы tsbuildinfo не засорял корень проекта (и не попал в git)
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.node.tsbuildinfo",
+
+    // Рекомендую добавить: явно подключить типы Node
+    // (нужен пакет @types/node в devDependencies)
+    "types": ["node"]
+  },
+
+  // Проверяем только конфиг Vite. Фронтенд-код (src/) — зона ответственности
+  // основного tsconfig.json: у этих миров разные окружения и разные lib
+  "include": ["vite.config.ts"]
+}

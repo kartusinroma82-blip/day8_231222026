@@ -1,0 +1,86 @@
+{
+  // Схема для автодополнения в VS Code. Был указан просто "https://tauri.app" —
+  // это не схема, редактор не смог бы по ней валидировать конфиг
+  "$schema": "https://schema.tauri.app/config/2",
+
+  // Отображаемое имя приложения: ярлык, установщик, заголовок по умолчанию
+  "productName": "Smart Notes",
+
+  // Версия приложения. Лучше синхронизировать с "version" в Cargo.toml —
+  // Tauri это проверяет при bundle
+  "version": "1.0.0",
+
+  // Уникальный идентификатор (bundle ID). Определяет путь к appLocalDataDir:
+  // на Windows — %LOCALAPPDATA%/com.smartnotes.desktop/
+  // Именно поэтому fs:scope-applocaldata-recursive в capabilities попадает сюда
+  "identifier": "com.smartnotes.desktop",
+
+  "build": {
+    // Команда перед "tauri dev": запускает dev-сервер Vite
+    "beforeDevCommand": "npm run dev",
+
+    // Куда Tauri загружает фронтенд в dev-режиме
+    // (порт должен совпадать с настройками Vite, 1420 — значение по умолчанию)
+    "devUrl": "http://localhost:1420",
+
+    // Команда перед "tauri build": собирает продакшн-версию фронтенда
+    "beforeBuildCommand": "npm run build",
+
+    // Папка с собранным статик-контентом, которую Tauri вшивает в бинарник
+    "frontendDist": "../dist"
+  },
+
+  "app": {
+    "windows": [
+      {
+        // Явный label. В capabilities права привязаны к окну "main" —
+        // без этого поля имя окна неявно берётся из порядка конфигурации,
+        // и лучше зафиксировать его явно
+        "label": "main",
+
+        // Было "smart-notes" — не совпадало с productName.
+        // Заголовок видит пользователь на панели задач
+        "title": "Smart Notes",
+        "width": 800,
+        "height": 600,
+
+        // Опционально: запрет ресайза/сворачивания, минимальные размеры
+        // "minWidth": 400,
+        // "minHeight": 300
+      }
+    ],
+
+    "security": {
+      // CSP — защита от инъекции скриптов в webview.
+      // null означает "политика отключена" — любой XSS в контенте заметки
+      // получает полный доступ к IPC (fs, http и т.д.).
+      // Начальная безопасная политика: разрешаем стили и шрифты
+      // (Google Fonts из index.html), скрипты — только свои файлы
+      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost"
+
+      // Если решишь вшить шрифты локально через @font-face (совет для Tauri),
+      // строки про fonts.googleapis.com и fonts.gstatic.com можно будет убрать
+    }
+  },
+
+  "bundle": {
+    // Сборка установщиков включена
+    "active": true,
+
+    // "all" — все форматы целевой платформы (msi/nsis на Windows, deb/appimage на Linux)
+    // Для контрольной работы быстрее указать конкретно: "nsis"
+    "targets": "all",
+
+    // Иконки по размерам. ICO — Windows, ICNS — macOS, PNG — Linux и прочее.
+    // Все файлы должны реально существовать в src-tauri/icons/ —
+    // их генерирует команда "tauri icon path/to/icon.png"
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ]
+  }
+}
+
