@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <!-- Базовая кодировка: гарантирует корректное отображение кириллицы и спецсимволов -->
+    <meta charset="UTF-8" />
+    
+    <!-- Обязательный тег для адаптивности: без него сайт на телефоне будет как на ПК -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    
+    <!-- Название приложения: видно на вкладке браузера и в заголовке окна Tauri-приложения -->
+    <title>Smart Notes</title>
+
+    <!-- Preconnect: браузер заранее открывает соединение к доменам шрифтов (ускоряет загрузку) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    
+    <!-- Google Fonts: подключаем Inter (нейтральный гротеск, отлично читается) -->
+    <!-- wght@400;500;700 — подключаем только те веса, которые реально используются в CSS -->
+    <!-- display=swap — предотвращает «исчезновение» текста, пока шрифты грузятся -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    
+    <!-- Favicon: иконка вкладки и окна (обязательно добавь файл в public/) -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <!-- Контейнер для React-приложения: сюда монтируется весь интерфейс -->
+    <div id="root"></div>
+    
+    <!-- Главный JS-файл: Vite сам заменит эту строку на правильные пути при сборке -->
+    <!-- type="module" говорит браузеру, что это современный ES-модуль -->
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

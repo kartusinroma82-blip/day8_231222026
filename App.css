@@ -1,0 +1,278 @@
+/* index.css — глобальные стили приложения Smart Notes.
+   Три темы (light / dark / sepia) через CSS-переменные: атрибут
+   data-theme на <html> переключает набор значений, компоненты
+   ссылаются на var(...) и не знают о теме вообще */
+
+/* Tailwind v4: импорт вместо директив @tailwind из v3 */
+@import "tailwindcss";
+
+/* Тема по умолчанию — светлая */
+:root {
+  --bg-app: #f3f4f6; /* фон всего приложения */
+  --bg-sheet: #ffffff; /* лист конспекта */
+  --bg-toolbar: #ffffff; /* плашки тулбаров */
+  --text-main: #111827; /* основной текст */
+  --text-muted: #6b7280; /* второстепенный текст, подсказки */
+  --border-color: #e5e7eb; /* рамки */
+  --accent: #2563eb; /* акцентный цвет (кнопки, выделения) */
+  --code-bg: #f4f5f7; /* фон блоков кода */
+}
+
+/* Тёмная тема — включается setTheme в useNoteStore
+   (document.documentElement.setAttribute("data-theme", ...)) */
+[data-theme="dark"] {
+  --bg-app: #121212;
+  --bg-sheet: #1e1e1e;
+  --bg-toolbar: #18181b;
+  --text-main: #f3f4f6;
+  --text-muted: #9ca3af;
+  --border-color: #2e2e32;
+  --accent: #3b82f6;
+  --code-bg: #16161a;
+}
+
+/* Сепия — «бумажная» тема для чтения */
+[data-theme="sepia"] {
+  --bg-app: #ede6d6;
+  --bg-sheet: #fbf7ef;
+  --bg-toolbar: #f5efe2;
+  --text-main: #3b3228;
+  --text-muted: #786c5e;
+  --border-color: #dfd5c2;
+  --accent: #b45309;
+  --code-bg: #f2eadc;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg-app);
+  color: var(--text-main);
+  /* Системный шрифт: нативный вид на каждой ОС, без загрузки веб-шрифтов */
+  font-family: system-ui, -apple-system, sans-serif;
+  /* Скролл у body запрещён — приложение скроллится внутренними областями */
+  overflow: hidden;
+  /* Текст не выделяется по всему приложению: перетаскивание картинок
+     и стикеров не конфликтует с выделением. Обратно включается
+     только внутри редактора (.tiptap { user-select: text }) */
+  user-select: none;
+}
+
+/* Редактор Tiptap.
+   КЛЮЧЕВОЙ ТРЮК: сам контейнер .tiptap прозрачен для мыши
+   (pointer-events: none) — клики «проскакивают» на нижние слои
+   (стикеры, картинки), а вот реальным блокам контента внутри
+   (абзацы, заголовки, списки) клики возвращены (pointer-events: auto).
+   Так текст и перетаскиваемые объекты сосуществуют на одном листе
+   без непроницаемой «плёнки» редактора */
+.tiptap {
+  outline: none;
+  /* Фиксированная высота: лист не меняет размер от контента,
+     прокрутка обрабатывается снаружи */
+  height: 1000px;
+  max-height: 1000px;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  user-select: text; /* внутри редактора выделение текста разрешено */
+  line-height: 1.7;
+  font-size: 16px;
+  /* Перенос длинных слов: URL и код не разрывают верстку листа */
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+  word-break: break-word;
+  pointer-events: none; /* сам контейнер прозрачен для мыши */
+}
+
+/* Блоки контента — кликабельны и доступны для выделения */
+.tiptap > * {
+  max-width: 100%;
+  pointer-events: auto;
+}
+
+/* Типографика конспекта */
+
+/* Заголовок темы: крупный, без верхнего отступа — прижат к верху листа */
+.tiptap h1 {
+  font-size: 2.1rem;
+  font-weight: 700;
+  margin-top: 0;
+  margin-bottom: 1.1rem;
+  line-height: 1.25;
+}
+
+/* Подзаголовки: умеренный отступ сверху для визуального разделения */
+.tiptap h2 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin-top: 1.4rem;
+  margin-bottom: 0.75rem;
+}
+
+.tiptap p {
+  margin-bottom: 0.8rem;
+}
+
+/* Списки: три уровня вложенности со сменой маркера —
+   disc → circle → square, как в классических текстовых редакторах */
+.tiptap ul {
+  list-style-type: disc;
+  padding-left: 1.6rem;
+  margin: 0.5rem 0;
+}
+
+.tiptap ul ul {
+  list-style-type: circle;
+  margin: 0.25rem 0;
+}
+
+.tiptap ul ul ul {
+  list-style-type: square;
+  margin: 0.25rem 0;
+}
+
+/* Нумерованные: decimal → lower-alpha → lower-roman
+   (1. → a. → i.) */
+.tiptap ol {
+  list-style-type: decimal;
+  padding-left: 1.6rem;
+  margin: 0.5rem 0;
+}
+
+.tiptap ol ol {
+  list-style-type: lower-alpha;
+  margin: 0.25rem 0;
+}
+
+.tiptap ol ol ol {
+  list-style-type: lower-roman;
+  margin: 0.25rem 0;
+}
+
+.tiptap li {
+  margin-bottom: 0.25rem;
+}
+
+/* Параграфы внутри пунктов списка — компактнее основного текста */
+.tiptap li > p {
+  margin-bottom: 0.2rem;
+}
+
+/* Цитата: акцентная полоса слева, приглушённый курсив */
+.tiptap blockquote {
+  border-left: 3px solid var(--accent);
+  padding-left: 1.1rem;
+  color: var(--text-muted);
+  font-style: italic;
+  margin: 1rem 0;
+}
+
+/* Выделение (Highlight): цвет фона задаёт inline-стиль Tiptap,
+   здесь только общий вид. Тёмный текст поверх любого маркера.
+   box-decoration-break: clone — подсветка НЕ рвётся на переносах строк,
+   каждая строка highlighted-текста получает скруглённые края */
+.tiptap mark {
+  color: #111827;
+  padding: 0.12rem 0.35rem;
+  margin: 0 0.05rem;
+  border-radius: 0.35rem;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* Блоки кода (CodeBlock с highlight.js):
+   фон — переменная темы, переполнение скрыто на контейнере,
+   сам pre внутри умеет горизонтальный скролл длинных строк */
+.code-block-wrapper {
+  background-color: var(--code-bg);
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.code-block-header {
+  background-color: transparent;
+  color: var(--text-muted);
+}
+
+.code-block-wrapper pre {
+  /* Стек моноширинных: JetBrains Mono и Fira Code, если подключены,
+     дальше системные фолбэки — код читается даже без веб-шрифтов */
+  font-family: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  tab-size: 4;
+  /* pre-wrap: длинные строки переносятся, а не уезжают за лист */
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+/* Цвета подсветки синтаксиса highlight.js (классы .hljs-*).
+   Светлая тема — спокойные тона, тёмная — осветлённые аналоги */
+
+/* Комментарии: приглушённый серый, курсив */
+.hljs-comment,
+.hljs-quote {
+  color: #6b7280;
+  font-style: italic;
+}
+
+/* Ключевые слова: акцентный синий, полужирные */
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-subst {
+  color: #2563eb;
+  font-weight: 600;
+}
+
+/* В тёмной теме — светлее для контраста на тёмном фоне */
+[data-theme="dark"] .hljs-keyword,
+[data-theme="dark"] .hljs-selector-tag {
+  color: #60a5fa;
+}
+
+/* Строки: зелёный */
+.hljs-string,
+.hljs-doctag {
+  color: #16a34a;
+}
+
+[data-theme="dark"] .hljs-string {
+  color: #4ade80;
+}
+
+/* Числа и литералы: оранжевый */
+.hljs-number,
+.hljs-literal,
+.hljs-variable,
+.hljs-template-variable {
+  color: #d97706;
+}
+
+[data-theme="dark"] .hljs-number,
+[data-theme="dark"] .hljs-literal {
+  color: #fbbf24;
+}
+
+/* Имена функций и секций: фиолетовый, полужирные */
+.hljs-title,
+.hljs-section,
+.hljs-selector-id {
+  color: #9333ea;
+  font-weight: 600;
+}
+
+[data-theme="dark"] .hljs-title,
+[data-theme="dark"] .hljs-section {
+  color: #c084fc;
+}
+
+/* Типы и классы: бирюзовый */
+.hljs-type,
+.hljs-class .hljs-title {
+  color: #0891b2;
+}
+
+[data-theme="dark"] .hljs-type {
+  color: #22d3ee;
+}

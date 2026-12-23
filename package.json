@@ -1,102 +1,107 @@
-// package.json — АННОТИРОВАННАЯ ВЕРСИЯ (для чтения, не для запуска!)
-// В настоящий package.json комментарии вставлять нельзя: npm требует строгий JSON.
 {
-  // Имя пакета. Должно совпадать с названием папки проекта.
-  // В кавычках-строке, нижний регистр, без пробелов
-  "name": "smart-notes",
-
-  // Запрещает случайную публикацию пакета в npm (npm publish выдаст ошибку).
-  // Для локального приложения обязательна
-  "private": true,
-
-  // Версия фронтенда. Семантическое версионирование: мажор.минор.патч.
-  // Напрямую не связана с version в tauri.conf.json и Cargo.toml —
-  // при желании синхронизируй вручную
-  "version": "0.1.0",
-
-  // Модульная система проекта: ESM (import/export).
-  // Нужна для Vite 8 и современных пакетов; без неё конфиг Vite
-  // пришлось бы переписывать на CommonJS (require)
-  "type": "module",
-
-  // Команды npm run <имя>. Связаны с tauri.conf.json:
-  // beforeDevCommand и beforeBuildCommand вызывают именно их
-  "scripts": {
-    // Dev-сервер Vite: открывает localhost:1420 (порт ожидает Tauri)
-    "dev": "vite",
-
-    // Сборка продакшн-версии: сначала проверка типов (tsc),
-    // потом сборка бандла в папку dist — её вшивает в приложение Tauri
-    "build": "tsc && vite build",
-
-    // Локальный просмотр уже собранного бандла (не для Tauri, для отладки)
-    "preview": "vite preview",
-
-    // Шлюз к Tauri CLI: npm run tauri dev / npm run tauri build
-    "tauri": "tauri"
+  "name": "zustand",
+  "description": "🐻 Bear necessities for state management in React",
+  "private": false,
+  "type": "commonjs",
+  "version": "5.1.0",
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "typesVersions": {
+    ">=4.5": {
+      "esm/*": [
+        "esm/*"
+      ],
+      "*": [
+        "*"
+      ]
+    },
+    "*": {
+      "esm/*": [
+        "ts_version_4.5_and_above_is_required.d.ts"
+      ],
+      "*": [
+        "ts_version_4.5_and_above_is_required.d.ts"
+      ]
+    }
   },
-
-  // --- DEPENDENCIES: попадают в рантайм приложения ---
-
-  "dependencies": {
-    // Ядро Tauri для JS: invoke(), события, API окон
-    "@tauri-apps/api": "^2",
-
-    // JS-стороны плагинов. Каждый работает в связке с
-    // Rust-плагином из lib.rs и разрешением из capabilities/default.json:
-    "@tauri-apps/plugin-dialog": "^2.9.0",   // нативные диалоги (выбор/сохранение файла)
-    "@tauri-apps/plugin-fs": "^2.8.0",       // чтение/запись файлов (заметки)
-    "@tauri-apps/plugin-http": "^2.10.0",    // сетевые запросы (скоуп yandex.net)
-    "@tauri-apps/plugin-opener": "^2",       // открытие ссылок в системном браузере
-
-    // --- Tiptap: текстовый редактор заметок (v3) ---
-    // ВАЖНО: все пакеты @tiptap/* одной версии ^3.35.2 —
-    // Tiptap не работает при рассинхроне версий между своими модулями
-    "@tiptap/extension-code-block-lowlight": "^3.35.2", // блоки кода с подсветкой (движок lowlight)
-    "@tiptap/extension-color": "^3.35.2",      // цвет текста (требует extension-text-style)
-    "@tiptap/extension-font-family": "^3.35.2",// выбор шрифта (требует extension-text-style)
-    "@tiptap/extension-highlight": "^3.35.2",  // подсветка текста маркером
-    "@tiptap/extension-image": "^3.35.2",      // вставка картинок в заметку
-    "@tiptap/extension-placeholder": "^3.35.2",// подсказка «Заметка…» в пустом редакторе
-    "@tiptap/extension-text-style": "^3.35.2", // база для color и font-family
-    "@tiptap/pm": "^3.35.2",                   // низкоуровневый ProseMirror — обязателен
-    "@tiptap/react": "^3.35.2",                // React-привязки редактора (useEditor)
-    "@tiptap/starter-kit": "^3.35.2",          // набор «по умолчанию»: жирный, курсив,
-                                               // списки, заголовки, история правок
-                                               // (в v3 включает и Underline —
-                                               // отдельный пакет extension-underline
-                                               // можно убрать из зависимостей)
-
-    // --- Экспорт заметок ---
-    "html-to-image": "^1.11.13", // рендерит DOM-заметку в PNG/SVG
-    "jspdf": "^4.2.1",           // собирает PDF; версия ≥4.2.1 закрывает
-                                 // уязвимость Code Injection старых версий
-
-    // --- Холст для рисования (Canvas API поверх React) ---
-    "konva": "^10.14.0",     // ядро: сцена, слои, фигуры, трансформации
-    "react-konva": "^19.3.2",// React-компоненты для Konva; мажор 19 совпадает
-                             // с React 19 — версии согласованы
-
-    "lowlight": "^3.3.0",    // движок подсветки синтаксиса для блоков кода
-    "lucide-react": "^1.93.0",// набор иконок (перья, корзина, дискета…)
-    "react": "^19.1.0",      // ядро UI
-    "react-dom": "^19.1.0",  // рендер React в DOM (#root из index.html)
-    "zustand": "^5.1.0"      // менеджер состояния: список заметок, активная заметка,
-                             // настройки. Минимум бойлерплейта против Redux
+  "exports": {
+    "./package.json": "./package.json",
+    ".": {
+      "react-native": {
+        "types": "./index.d.ts",
+        "default": "./index.js"
+      },
+      "import": {
+        "types": "./esm/index.d.mts",
+        "default": "./esm/index.mjs"
+      },
+      "default": {
+        "types": "./index.d.ts",
+        "default": "./index.js"
+      }
+    },
+    "./*": {
+      "react-native": {
+        "types": "./*.d.ts",
+        "default": "./*.js"
+      },
+      "import": {
+        "types": "./esm/*.d.mts",
+        "default": "./esm/*.mjs"
+      },
+      "default": {
+        "types": "./*.d.ts",
+        "default": "./*.js"
+      }
+    }
   },
-
-  // --- DEVDEPENDENCIES: нужны только на этапе разработки и сборки ---
-  // В рантайм приложения не попадают
-  "devDependencies": {
-    "@tailwindcss/vite": "^4.3.5", // плагин Tailwind для Vite (перенесён сюда:
-                                   // утилиты компилируются на этапе билда)
-    "@tauri-apps/cli": "^2",       // CLI: сборка и запуск десктопного приложения
-    "@types/react": "^19.1.8",     // типы React для tsc
-    "@types/react-dom": "^19.1.6", // типы ReactDOM
-    "@vitejs/plugin-react": "^6.0.2", // поддержка JSX и fast refresh в Vite
-    "tailwindcss": "^4.3.5",       // CSS-фреймворк (v4, конфигурация в CSS без tailwind.config.js)
-    "typescript": "~6.0.3",        // тильда = только патчи 6.0.x, мажор не поднимется.
-                                   // 7.x пока не берём: экосистема типов ещё догоняет
-    "vite": "^8.0.16"              // сборщик фронтенда и dev-сервер
+  "files": [
+    "**"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=12.20.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pmndrs/zustand.git"
+  },
+  "keywords": [
+    "react",
+    "state",
+    "manager",
+    "management",
+    "redux",
+    "store"
+  ],
+  "author": "Paul Henschel",
+  "contributors": [
+    "Jeremy Holcomb (https://github.com/JeremyRH)",
+    "Daishi Kato (https://github.com/dai-shi)"
+  ],
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/pmndrs/zustand/issues"
+  },
+  "homepage": "https://github.com/pmndrs/zustand",
+  "peerDependencies": {
+    "@types/react": ">=18.0.0",
+    "immer": ">=9.0.6",
+    "react": ">=18.0.0",
+    "use-sync-external-store": ">=1.2.0"
+  },
+  "peerDependenciesMeta": {
+    "@types/react": {
+      "optional": true
+    },
+    "immer": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "use-sync-external-store": {
+      "optional": true
+    }
   }
 }
